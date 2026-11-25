@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "292220928864",
+    "project_id": "trainerlink-b9f1f",
+    "storage_bucket": "trainerlink-b9f1f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:292220928864:android:fcfb0e873e206488e7d405",
+        "android_client_info": {
+          "package_name": "com.trainerlink.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPG5ON705sge6vHMD7YnBVoqBR0d7uIEg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
