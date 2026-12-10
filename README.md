@@ -1,67 +1,66 @@
 # TrainerLink
 
-TrainerLink is an Android app that connects personal trainers with their clients. Trainers create workout plans and assign them to clients. Clients view their assigned workouts and mark exercises as completed. Both sides stay in sync through a shared cloud database.
+TrainerLink is an Android application that links personal trainers to their clients. Trainers design exercise programs and share them with clients. The clients check their assigned workouts and mark exercises as done. Both sides are synced via a common cloud database.
 
-Project Outline and design screens:
-https://github.com/Alialsulaiti150/TrainerLink/wiki/Project-Outline
+Project Outline and design screens: https://github.com/Alialsulaiti150/TrainerLink/wiki/Project-Outline
 
 ## The Problem
 
-Personal trainers need a simple way to build workouts for each client and track whether exercises are being done. Clients need a single place to see what their trainer assigned and to check off exercises as they finish them. TrainerLink puts both sides in one app without requiring a separate messaging platform or paper logs.
+Personal trainers should have an easy method to create workouts for every client and determine whether or not exercises are being performed. Clients require a location to view what their trainer has assigned and a place to mark off exercises when completed. TrainerLink combines both parties into one application, eliminating the need for a separate messaging app or paper logs.
 
 ## Features
 
 ### Trainer Features
 
-- Register as a trainer and receive a unique 6-character invite code.
-- View a dashboard with total client count and total workout count.
-- View a list of connected clients with name and email.
-- Open a client detail screen that shows the client's name, email, connection status, assigned workout count, and exercise completion progress for each workout.
-- Create workouts with a name, optional notes, and one or more exercises, each with sets, reps, and weight.
-- Assign a workout to a connected client using a client picker.
-- Edit or delete existing workouts.
-- View all created workouts in a list with pull-to-refresh.
+- Become a trainer and get a special 6 character invite code.
+- See a dashboard with total number of clients and total number of workouts.
+- See the list of clients connected with name and email.
+- Open a client detail screen displaying the client's name, email, connection status, workout count assigned and exercise completion status for each workout.
+- Create a workout with a name, some notes, and one or more exercises, each with sets, reps and weight.
+- Use a client picker to assign a workout to a connected client.
+- Edit or remove workouts.
+- See all workouts created in a list with pull-to-refresh.
 
 ### Client Features
 
-- Register as a client and enter a trainer's invite code to connect.
-- View a dashboard with assigned workout count, completed exercise count, and the most recent workout.
-- View all assigned workouts in a list with pull-to-refresh.
-- Open a workout and mark individual exercises as completed using a checkbox.
-- Receive a local notification when new workouts are assigned.
-- Toggle notifications on or off in Settings.
+- Sign up as a client and enter a trainer's invite code to link up.
+- See a dashboard showing assigned workout count, completed exercise count and the latest workout.
+- See all workout assignments in a list, refreshed by pulling.
+- Open a workout and check off each exercise with a checkbox.
+- Get a local notification when new workouts are assigned.
+- Enable and disable the notifications in Settings.
 
 ## Tech Stack
 
 - Java (all application code)
-- Android SDK: compileSdk release 37, targetSdk 37, minSdk 24 (Android 7.0)
-- Gradle Kotlin DSL with version catalog (libs.versions.toml)
-- ViewBinding for all layouts
-- Material Design Components 1.10.0 with a custom dark theme (black background, gold accents)
+- API levels: compileSdk: release 37, targetSdk: 37, minSdk: 24 (Android 7.0)
+- Gradle Kotlin DSL and version catalog (libs.versions.toml)
+- ViewBinding for every layout
+- Material Design Components 1.10.0 and a custom dark theme (black background, gold accents)
 - Firebase Authentication for login and registration
 - Cloud Firestore for cloud data storage
 - Room 2.6.1 for local SQLite caching
 - LiveData and ViewModel from AndroidX Lifecycle 2.8.7
 - RecyclerView, CardView, ConstraintLayout, SwipeRefreshLayout
-- JUnit and Espresso for testing
+- JUnit and Espresso are used for testing.
 
 ## How the App Works
 
 ### Roles
 
-Users choose a role at registration: trainer or client. The role is stored in Firestore and determines which dashboard, navigation menu, and features are shown.
+At registration users select a role: trainer or client. The role is stored in Firestore and determines what dashboard, navigation menu and features are displayed.
 
 ### Invite Code
 
-When a trainer registers, the app generates a random 6-character alphanumeric invite code and stores it in the trainer's Firestore document. The trainer can view and copy this code from the Clients tab. A client enters the code on their dashboard to link to that trainer. Once linked, the client's trainerId field is set to the trainer's UID.
+The app creates a random 6-character alphanumeric invite code when the trainer registers, and saves it to the trainer's Firestore document. This code can be viewed and copied by the trainer from the Clients tab. The client types in the code on their dashboard to connect with that trainer. When connected, the client's trainerId is assigned to the trainer's UID.
 
 ### Data Sync
 
-Cloud Firestore is the source of truth. The app stores three collections: users, workouts, and exercises (exercises are a subcollection of each workout document). UserRepository and WorkoutRepository sync data from Firestore into Room on demand, using one-time get requests rather than real-time listeners. Room provides LiveData queries so the UI updates automatically when local data changes. Because Room caches the data, the app remains usable when offline.
+Cloud Firestore is the source of truth. The app has three collections: users, workouts, and exercises (which are a subcollection of each workout document). UserRepository and WorkoutRepository pull information from Firestore into Room on demand, instead of using real-time listeners. Room offers LiveData queries, which keep the UI up-to-date as the local data changes. The data is stored in Room, which means that the app can be used offline.
 
 ### Notifications
 
-Notifications are local only. There is no push messaging server and no Firebase Cloud Messaging. When the client app syncs workouts from Firestore, the WorkoutRepository compares the synced workout IDs against a per-user set stored in SharedPreferences. Any workout ID not previously seen triggers a local notification. If one new workout is found, the notification shows the workout name. If several are found, it shows the count. Notifications only appear while the client app is open or running a sync. On Android 13 and higher, the app requests the POST_NOTIFICATIONS permission at runtime. The user can also turn notifications off in the Settings screen.
+Notifications are local only. There is no push messaging server and no Firebase Cloud Messaging. When the client app syncs workouts from Firestore, the WorkoutRepository compares the synced workout IDs against a per-user set stored in SharedPreferences. Any workout ID not seen before triggers a local notification. If one new workout is found, the notification shows the workout name. If several are found, it shows the count. Notifications will only show when the client app is open or syncing. The app asks for the POST_NOTIFICATIONS permission when running on Android 13 and above. The user can also turn notifications off in the Settings screen.
 
 ## Project Structure
 
@@ -85,36 +84,36 @@ com.trainerlink.app
 
 ## Security
 
-Firestore security rules are defined in firestore.rules at the project root. Only signed-in users can read or write data. Users can only create their own user document. A trainer can update a client's document if the client's trainerId matches the trainer's UID. Workouts can only be read by the trainer who created them or the client they are assigned to. Only the trainer can create or delete workouts. User documents cannot be deleted through the app.
+Firestore security rules are located in the project root file, firestore.rules. Data can only be read or written by a signed in user. The user can only create their own user document. If the client's trainerId is the same as the trainer's UID, then a trainer can update a client's document. Only the trainer who created the workout, or the client to which it has been assigned, can read the workout. Workouts can only be created or deleted by the trainer. No user documents can be deleted from the app.
 
 ## Setup and Run
 
 Requirements:
 
-- Android Studio with Android SDK installed
-- - JDK 21 (the JDK that comes with Android Studio works)
-- An Android emulator or physical device running Android 7.0 (API 24) or higher
-- A Firebase project with Authentication (email and password sign-in) and Cloud Firestore enabled
+- Android Studio with the Android SDK installed
+- JDK 21 (the JDK that comes with Android Studio works)
+- An Android Emulator or physical device with Android 7.0 (API 24) or newer.
+- A Firebase project that has authentication (email and password sign-in) and Cloud Firestore turned on.
 
 Steps:
 
 1. Clone the repository.
 2. Open the project in Android Studio.
-3. In your Firebase project console, download google-services.json and place it in the app/ directory.
-4. In the Firebase console, enable email and password authentication under Authentication.
-5. In the Firebase console, create a Cloud Firestore database.
-6. Publish the security rules from firestore.rules to your Firestore database.
-7. Sync Gradle and run the app on an emulator or device.
+3. Create a Firebase project, download google-services.json from its console, and put it in the app/ directory.
+4. In the Firebase console, turn on email/password authentication under Authentication.
+5. Go to the Firebase console and create a Cloud Firestore database.
+6. Publish the rules from firestore.rules to your Firestore database.
+7. Sync Gradle and run app on emulator or device.
 
 ## Building the Debug APK
 
-Run the following command from the project root:
+From the project root run the following command:
 
 ```
 ./gradlew assembleDebug
 ```
 
-The output APK is located at:
+The produced APK will be found at:
 
 ```
 app/build/outputs/apk/debug/app-debug.apk
@@ -122,20 +121,20 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ## Testing Notes
 
-The following flows were tested on an Android emulator:
+These are the flows that have been tested on an Android Emulator:
 
 - Trainer registration with invite code generation
 - Client registration and linking to a trainer via invite code
-- Trainer creating a workout with multiple exercises and assigning it to a client
+- Trainer setting up a workout that has several exercises and assigning it to a client.
 - Trainer deleting a workout
-- Client viewing assigned workouts and marking exercises as completed
-- Trainer viewing client detail with workout count and exercise progress
-- Local notification appearing when a new workout is assigned to a client
+- Client views assigned workouts and marks exercises as completed
+- A trainer can view the detail of a client and their workout count and exercise progress.
+- When a new workout is assigned to a client, a local notification will appear.
 - Notification toggle in Settings preventing notifications
-- Offline access to previously synced data
-- Password reset via email
+- Access to previously synced data offline.
+- Password reset by email
 - Logout returning to the login screen
 
 ## Author
 
-Ali Al Sulaiti, COM 437 Mobile Application Development, Saint Leo University.
+This is a project from Ali Al Sulaiti, COM 437 Mobile Application Development, Saint Leo University.
