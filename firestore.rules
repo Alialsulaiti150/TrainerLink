@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && (request.auth.uid == userId || isTrainerOfUser(userId));
+      allow delete: if false;
+    }
+
+    match /workouts/{workoutId} {
+      allow read: if request.auth != null && (resource.data.trainerId == request.auth.uid || resource.data.clientId == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.trainerId == request.auth.uid;
+      allow update: if request.auth != null && (resource.data.trainerId == request.auth.uid || resource.data.clientId == request.auth.uid);
+      allow delete: if request.auth != null && resource.data.trainerId == request.auth.uid;
+
+      match /exercises/{exerciseId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null;
+        allow update: if request.auth != null;
+        allow delete: if request.auth != null;
+      }
+    }
+
+    function isTrainerOfUser(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.trainerId == request.auth.uid;
+    }
+  }
+}
